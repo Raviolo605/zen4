@@ -1,4 +1,4 @@
-# Segreti: non devono mai entrare nel repository
+# Secrets: these must never enter the repository
 *.pem
 *.key
 *.p12
@@ -11,7 +11,7 @@ rclone.conf
 id_rsa*
 id_ed25519*
 
-# Dati e artefatti
+# Data and build artefacts
 *.sqlite3
 *.db
 *.rdb

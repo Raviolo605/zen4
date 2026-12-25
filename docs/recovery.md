@@ -1,30 +1,66 @@
-# Recovery
+# Backup and recovery
 
-| Livello | Strumento | Protegge da | Limite |
+## Layers
+
+| Layer | Tool | Protects against | Limitation |
 |---|---|---|---|
-| Locale | Snapshot Btrfs | Errori e aggiornamenti sbagliati | Sta sullo stesso disco |
-| Configurazioni | Git | Modifiche da confrontare o annullare | Copre solo i file scelti |
-| Database | Export dedicati | Copie incoerenti | Ogni motore ha il suo istante |
-| Remoto | Restic con rclone | Guasto della macchina | Backup selettivo |
+| Local | Btrfs snapshots | Mistakes and failed updates | Stored on the same disk |
+| Configuration | Git | Unwanted or unexplained changes | Covers selected files only |
+| Databases | Native exports | Inconsistent copies of live data | Each engine has its own point in time |
+| Off-site | Restic over rclone | Loss of the machine | Selective, not a disk image |
 
-## Database come transazione
+Synchronised folders are not counted as a backup, because deletions propagate.
 
-Due export PostgreSQL, due Redis e uno SQLite vengono scritti in una cartella `.partial`. La cartella diventa un kit valido solo dopo i controlli su hash e integrità.
+## Scope
 
-## Stati nella barra
+The off-site backup covers sixteen selected paths, including boot files, system configuration, local tools, kernel modules, the Module Vault, package metadata, desktop configuration and database exports.
 
-| Stato | Condizione |
+It does not include full disk images, the complete home directory, the binary package cache or the large kernel archive. These need an independent physical copy.
+
+## Database kits
+
+Every cycle produces five exports:
+
+- two PostgreSQL dumps, host and container
+- two Redis snapshots, host and container
+- one SQLite backup of the calendar
+
+Files are written to a `.partial` directory. The directory becomes a valid kit only after readability, integrity and SHA-256 checks succeed. The fourteen most recent valid kits are retained, together with one protected set.
+
+## Scheduling
+
+| Frequency | Task |
 |---|---|
-| `SAFE` | Successo entro 48 ore, misura recente, almeno 2 GiB liberi |
-| `WARN` | Meno di 2 GiB, misura vecchia o incoerenza |
-| `FULL` | Meno di 1 GiB |
-| `SYNC` | Operazione in corso |
-| `FAIL`, `OLD` | Tentativo fallito o ultimo successo troppo vecchio |
+| Every 30 minutes | Check whether the daily backup is due, and catch up if the machine was off |
+| Hourly | Run remote maintenance when required |
+| Hourly | Refresh the quota reading if it is old or unreadable |
+| Daily | Rotate logs and verify local exports |
+| Every 30 seconds | Waybar reads the published status |
 
-## Prove fatte
+## Status
 
-- 42.564 file ripristinati in un'area separata.
-- Prova selettiva superata per sei file su sei.
-- Bundle Git clonato e file di controllo confrontati byte per byte.
+| State | Condition |
+|---|---|
+| `SAFE` | Success within 48 hours, recent quota reading, at least 2 GiB free |
+| `WARN` | Less than 2 GiB free, reading older than 8 hours, or inconsistent state |
+| `FULL` | Less than 1 GiB free |
+| `SYNC` | Restic is running |
+| `FAIL` / `OLD` | Failed attempt, or last success too long ago |
+| `WAIT` / `N/A` | Pending or unreadable |
 
-`SAFE` indica che il backup è fresco e c'è spazio. Non dimostra che la macchina si ricostruisca da un disco vuoto.
+The status does not currently include the outcome of restore tests. Adding it is on the roadmap.
+
+## Restore evidence
+
+| Test | Result |
+|---|---|
+| Repository checks | Four snapshots without structural errors |
+| Large restore | 42,564 files recovered to a separate location |
+| Selective restore | Six out of six files recovered |
+| Configuration bundle | Cloned, with control files compared byte for byte |
+
+## What is not proven
+
+- A complete rebuild on an empty disk.
+- Import of the PostgreSQL and Redis exports into isolated instances.
+- Recovery time and recovery point objectives. None are claimed until they have been measured.
