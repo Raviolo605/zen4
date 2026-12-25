@@ -9,7 +9,7 @@
 
 ZEN4 is a personal workstation engineered as a system rather than assembled as a collection of settings. Every layer, from the driver of a single radio chip to the icon that reports backup health, was chosen, documented and tested on one specific machine.
 
-> **Project status.** This repository currently contains the design documentation and a collection script. The scripts and configuration files that run on the machine are being reviewed for secrets and will be published in stages. See [Roadmap](#roadmap).
+> **Project status.** This repository currently contains the design documentation and a collection script. The scripts and configuration files that run on the machine are not included yet. They will be checked for secrets and published in stages. See [Roadmap](#roadmap).
 
 ---
 
