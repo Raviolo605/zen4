@@ -1,0 +1,27 @@
+# Segreti: non devono mai entrare nel repository
+*.pem
+*.key
+*.p12
+*.kdbx
+.env
+.env.*
+rclone.conf
+*restic*password*
+*credentials*
+id_rsa*
+id_ed25519*
+
+# Dati e artefatti
+*.sqlite3
+*.db
+*.rdb
+*.sql
+*.sql.gz
+*.ko
+*.ko.*
+vmlinux*
+bzImage*
+*.tar.gz
+__pycache__/
+.venv/
+node_modules/
